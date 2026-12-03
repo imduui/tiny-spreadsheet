@@ -1,4 +1,5 @@
 import fs from'node:fs';
+const{MAKEFUN_INPUT_DIR:I='/input',MAKEFUN_OUTPUT_DIR:O='/output'}=process.env;
 const[E1,E2,E3,E4,E5,E6,E7]=['#VALUE!','#DIV/0!','#REF!','#NAME?','#N/A','#NUM!','#CIRC!'].map(e=>({e}));
 const E=v=>v&&v.e!==undefined;
 let m,u;
@@ -53,9 +54,9 @@ MATCH:a=>{const x=v(a[0]);if(E(x))return x;if(x===null)return E5;const q=R(a[1])
 CONCAT:a=>{let s='';for(const g of a){const q=R(g);for(const c of q?C(q):[v(g)]){if(E(c))return c;s+=T(c)}}return s},
 LEFT:a=>S(a,1),RIGHT:a=>S(a,0),
 LEN:a=>{const t=T(v(a[0]));return E(t)?t:t.length},
-DATE:a=>{const p=a.map((g,i)=>n(a,i));const e=p.find(E);if(e)return e;const[y,mo,da]=p;if(y<1900||y>9999)return E6;const t=y*12+mo-1,yy=Math.floor(t/12);const s=(new Date(0).setUTCFullYear(yy,t-yy*12,1)-K)/864e5+da-1;if(s<61||s>2958465)return E6;return s},
+DATE:a=>{const p=a.map((g,i)=>n(a,i));const e=p.find(E);if(e)return e;if(p[0]<1900||p[0]>9999)return E6;const t=p[0]*12+p[1]-1,yy=Math.floor(t/12);const s=(new Date(0).setUTCFullYear(yy,t-yy*12,1)-K)/864e5+p[2]-1;if(s<61||s>2958465)return E6;return s},
 YEAR:a=>P(a,0),MONTH:a=>P(a,1),DAY:a=>P(a,2)};
 function B(op,a,b){if(E(a)||E(b))return E(a)?a:b;if(op=='&')return T(a)+T(b);if(op=='='||op[0]=='<'||op[0]=='>'){const o=d(a,b);return{'=':o==0,'<>':o!=0,'<':o<0,'>':o>0,'<=':o<=0,'>=':o>=0}[op]}const x=N(a);if(E(x))return x;const y=N(b);if(E(y))return y;const t=op=='+'?x+y:op=='-'?x-y:op=='*'?x*y:op=='/'?y==0?E2:x/y:x==0?y==0?E6:y<0?E2:0:x**y;return E(t)?t:t!=t?E6:f(t)}
-function v(n){const k=n[0];if(k<2)return k?V(n[1],n[2]):n[1];if(k<4)return k==2?E1:E4;if(k==5)return B(n[1],v(n[2]),v(n[3]));if(k==4){const h=F[n[1]];return h?h(n[2]):E4}if(k==7){const x=N(v(n[1]));return E(x)?x:x/100}const x=v(n[2]);if(n[1]=='+')return x;const y=N(x);return E(y)?y:-y}
+function v(n){const k=n[0];if(k<4)return k<2?(k?V(n[1],n[2]):n[1]):k==2?E1:E4;if(k==5)return B(n[1],v(n[2]),v(n[3]));if(k==4){const h=F[n[1]];return h?h(n[2]):E4}if(k==7){const x=N(v(n[1]));return E(x)?x:x/100}const x=v(n[2]);if(n[1]=='+')return x;const y=N(x);return E(y)?y:-y}
 let o='';for(const x of w)if(x.f){const v=V(x.c,x.r);o+=x.ref+'\t'+(E(v)?v.e:typeof v=='boolean'?v?'TRUE':'FALSE':typeof v=='string'?JSON.stringify(v):''+v)+'\n'}return o}
-for(let k=1;k<11;k++){const j='/i'+('00'+k).slice(-3);fs.mkdirSync('/output'+j,{recursive:true});fs.writeFileSync('/output'+j+'/values.txt',r(fs.readFileSync('/input'+j+'/workbook.txt','utf8')))}
+for(let k=1;k<11;k++){const j='/i'+('00'+k).slice(-3);fs.mkdirSync(O+j,{recursive:true});fs.writeFileSync(O+j+'/values.txt',r(fs.readFileSync(I+j+'/workbook.txt','utf8')))}
